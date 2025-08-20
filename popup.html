@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="sv" data-theme="dark"> <!-- Default theme -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-AI Chat</title>
+    <link rel="stylesheet" href="atom-one-dark.min.css">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="header">
+                <h1 id="app-title">Multi-AI Chat</h1>
+                <div class="header-buttons">
+                    <button id="pin-sidebar-btn" class="icon-btn" title="Fäst som sidofält">📌</button>
+                    <button id="donate-btn" class="icon-btn" title="Donera">❤️</button>
+                    <button id="clear-chat-btn" class="icon-btn" title="Rensa chatt">🗑️</button>
+                    <button id="settings-btn" class="icon-btn" title="Inställningar">⚙️</button>
+                </div>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="form-group">
+                    <label for="language-select" data-translate="languageLabel">Språk:</label>
+                    <select id="language-select">
+                        <option value="sv">Svenska</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="theme-select" data-translate="themeLabel">Tema:</label>
+                    <select id="theme-select">
+                        <option value="dark">Mörkt</option>
+                        <option value="light">Ljust</option>
+                        <option value="dracula">Dracula</option>
+                        <option value="synthwave">Synthwave</option>
+                        <option value="matrix">Matrix</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="font-size-slider" data-translate="fontSizeLabel">Teckenstorlek:</label>
+                    <input type="range" id="font-size-slider" min="10" max="20" value="14">
+                </div>
+
+                <div class="form-group">
+                    <label for="api-select" data-translate="apiProviderLabel">API-leverantör:</label>
+                    <select id="api-select">
+                        <option value="openai">OpenAI</option>
+                        <option value="ollama">Lokal Ollama</option>
+                        <option value="anthropic">Anthropic</option>
+                        <option value="perplexity">Perplexity</option>
+                        <option value="gemini">Google Gemini</option>
+                        <option value="groq">Groq</option>
+                        <option value="mistral">Mistral</option> <!-- NYTT ALTERNATIV -->
+                        <option value="xai">xAI (Grok)</option>
+                        <option value="deepseek">DeepSeek</option>
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="together">Together AI</option>
+                        <option value="zhipu">Zhipu AI (GLM)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="model-select" data-translate="modelLabel">Modell:</label>
+                    <div class="model-select-wrapper">
+                        <select id="model-select">
+                            <!-- Modeller laddas dynamiskt med JS -->
+                        </select>
+                        <button id="reload-models-btn" class="icon-btn" data-translate-title="reloadModelsTitle">🔄</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="system-prompt" data-translate="systemPromptLabel">Systemprompt (valfritt):</label>
+                    <textarea id="system-prompt" rows="3" data-translate-placeholder="systemPromptPlaceholder"></textarea>
+                </div>
+
+                <div class="form-group image-gen-group hidden">
+                    <div class="form-group">
+                        <label for="dalle-model-select" data-translate="imageModelLabel">Bildmodell (DALL-E)</label>
+                        <select id="dalle-model-select">
+                            <option value="dall-e-3">DALL-E 3</option>
+                            <option value="dall-e-2">DALL-E 2</option>
+                        </select>
+                    </div>
+            
+                    <div id="dalle2-options-group" class="form-group hidden">
+                        <label for="dalle-size-select" data-translate="imageSizeLabel">Bildstorlek (DALL-E 2)</label>
+                        <select id="dalle-size-select">
+                            <option value="1024x1024">1024x1024</option>
+                            <option value="512x512">512x512</option>
+                            <option value="256x256">256x256</option>
+                        </select>
+                    </div>
+            
+                    <div class="form-group">
+                        <label for="image-prompt" data-translate="imagePromptLabel">Bild-prompt</label>
+                        <div class="input-with-button">
+                            <input type="text" id="image-prompt" data-translate-placeholder="imagePromptPlaceholder">
+                            <button id="generate-image-btn" data-translate="createBtn">Skapa</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div id="chat-display">
+                <!-- Meddelanden visas här -->
+            </div>
+            <div id="loading-indicator" class="hidden">
+                <div class="spinner"></div>
+                <span data-translate="thinking">AI tänker...</span>
+            </div>
+            <div id="file-previews"></div>
+             <div class="input-area">
+                <div class="action-buttons">
+                    <button id="upload-file-btn" class="icon-btn" title="Ladda upp fil">📎</button>
+                    <input type="file" id="file-input" multiple accept=".py,.txt,.pdf,image/*" style="display: none;">
+                    <button id="screenshot-btn" class="icon-btn" title="Ta skärmdump av flik">📸</button>
+                    <button id="copy-text-btn" class="icon-btn" title="Kopiera text från sida">📋</button>
+                </div>
+                <textarea id="message-input" data-translate-placeholder="messageInputPlaceholder"></textarea>
+                <button id="send-btn" data-translate="sendBtn">Skicka</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inställningsmodal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 data-translate="settingsTitle">API-inställningar</h2>
+            <div id="api-keys-container">
+                <!-- API-nyckelfält genereras här -->
+            </div>
+            <button id="save-settings-btn" data-translate="saveBtn">Spara</button>
+        </div>
+    </div>
+
+    <!-- Donationsmodal -->
+    <div id="donate-modal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 data-translate="donateTitle">Stöd utvecklingen</h2>
+            <div class="donation-entry">
+                <h3>Bitcoin (BTC)</h3>
+                <p data-translate="donateBtc">Donera via Bitcoin för att stödja drift och utveckling.</p>
+                <div class="address-wrapper">
+                    <input type="text" readonly class="donation-address" value="bc1qjssupy8d2kjezex2vl0yk6ekf80zfymj3san39">
+                    <button class="copy-address-btn" data-translate-title="copyAddress">Kopiera</button>
+                </div>
+            </div>
+            <div class="donation-entry">
+                <h3>Bitcoin Cash (BCH)</h3>
+                <p data-translate="donateBch">Alla bidrag uppskattas! Använd Bitcoin Cash här.</p>
+                <div class="address-wrapper">
+                    <input type="text" readonly class="donation-address" value="qz5nska76rkcz85qg64zfy783mdz8ru2gggrwyuzv4">
+                    <button class="copy-address-btn" data-translate-title="copyAddress">Kopiera</button>
+                </div>
+            </div>
+            <div class="donation-entry">
+                <h3>Ethereum (ETH)</h3>
+                <p data-translate="donateEth">Stöd oss med Ethereum eller andra ERC-20 tokens.</p>
+                <div class="address-wrapper">
+                    <input type="text" readonly class="donation-address" value="0xE41758a4F5c14C31684a3a8F575269c41aA2a965">
+                    <button class="copy-address-btn" data-translate-title="copyAddress">Kopiera</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="loader.js" type="module"></script>
+    <script src="popup.js" defer></script>
+</body>
+</html>

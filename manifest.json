@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Multi-AI Chat Assistant",
+  "version": "3.2",
+  "description": "Ett Chrome-tillägg för att chatta med flera AI-modeller, inklusive bildgenerering, skärmdumpsanalys och textkopiering.",
+  "icons": {
+    "48": "icons/icon-48.png"
+  },
+  "action": {
+    "default_icon": "icons/icon-48.png",
+    "default_title": "Multi-AI Chat",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content_script.js"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "popup.html",
+        "popup.css",
+        "popup.js",
+        "loader.js",
+        "highlight.esm.js",
+        "atom-one-dark.min.css"
+      ],
+      "matches": [ "<all_urls>" ]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "<all_urls>",
+    "http://localhost/*",
+    "http://127.0.0.1/*",
+    "https://api.openai.com/*",
+    "https://api.anthropic.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.groq.com/*",
+    "https://api.x.ai/*",
+    "https://api.deepseek.com/*",
+    "https://openrouter.ai/api/*",
+    "https://api.together.xyz/*",
+    "https://open.bigmodel.cn/api/paas/v4/*",
+    "https://api.mistral.ai/*"
+  ]
+}
